@@ -85,6 +85,9 @@ button{font:inherit;cursor:pointer}
 @keyframes lbout{to{opacity:0;transform:scale(.9)}}
 #lbAsk{position:static;width:100%;justify-content:center;animation:fu .45s .2s cubic-bezier(.2,.7,.2,1) both}
 #lbx{z-index:2}
+.vixbox{display:grid;gap:2px;background:light-dark(#fff4e8,#3a2410);border:1.5px solid #f08a24;border-radius:14px;padding:10px 12px;font-size:14px}
+.vixbox b{color:light-dark(#b4500a,#ffb066)}
+.vixbox span{color:var(--ink)}
 .foot{padding-top:30px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 .fcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:14px;margin-bottom:20px}
 .fwho{display:flex;gap:12px;align-items:center}
@@ -525,11 +528,11 @@ const ans={};
 const Q=[
  {k:'c',t:'¿Qué necesita en su casa?',o:[['Internet, TV y celular','full'],['Internet y TV','bun'],['Internet y celular','duo'],['Solo internet','sin']]},
  {k:'p',t:'¿Cuántas personas usan internet en su casa?',o:[['1 o 2','s'],['3 o 4','m'],['5 o más','l']]},
- {k:'v',t:'¿Qué es lo que más ven en la TV?',o:[['Redes y noticias','r'],['Series y películas','s'],['Marvel, Disney y caricaturas','d'],['Fútbol','f']]}
+ {k:'v',t:'¿Qué es lo que más ven en la TV?',o:[['Redes y noticias','r'],['Series y películas','s'],['Marvel, Disney y caricaturas','d'],['Deportes y fútbol','f']]}
 ];
 const qn=()=>ans.c==='duo'||ans.c==='sin'?2:3;
 const pick=()=>{const {c,p,v}=ans;
- if(c==='full'){if(v==='d')return['f300d','Disney+ viene incluido, ideal si en casa hay niños o fans de Marvel.'];if(v==='s')return['f300h','HBO Max viene incluido y los 300 Mbps aguantan varias pantallas a la vez.'];if(p==='l')return['f300h','Con 5 o más personas conectadas, los 300 Mbps evitan que se ponga lento.'];if(v==='f')return['f200','200 Mbps para ver los partidos sin cortes, con TV y plan móvil.'];if(p==='m')return['f200','200 Mbps alcanzan bien para 3 o 4 personas conectadas a la vez.'];return['f120','Para 1 o 2 personas que usan redes y noticias, 120 Mbps es suficiente.']}
+ if(c==='full'){if(v==='d')return['f300d','Disney+ viene incluido, ideal si en casa hay niños o fans de Marvel.'];if(v==='s')return['f300h','HBO Max viene incluido y los 300 Mbps aguantan varias pantallas a la vez.'];if(p==='l')return['f300h','Con 5 o más personas conectadas, los 300 Mbps evitan que se ponga lento.'];if(v==='f')return['f200','200 Mbps para ver los partidos sin cortes, con TV y plan móvil.','vix'];if(p==='m')return['f200','200 Mbps alcanzan bien para 3 o 4 personas conectadas a la vez.'];return['f120','Para 1 o 2 personas que usan redes y noticias, 120 Mbps es suficiente.']}
  if(c==='bun'){if(v==='d')return['b300d','Disney+ viene incluido, ideal si en casa hay niños o fans de Marvel.'];if(v==='s'||p==='l')return['b300h','HBO Max viene incluido y los 300 Mbps aguantan varias pantallas a la vez.'];if(v==='f'||p==='m')return['b200h','200 Mbps para 3 o 4 personas y para ver los partidos sin cortes, con HBO Max incluido.'];return['b120','Internet y TV para 1 o 2 personas, al mejor precio.']}
  if(c==='duo'){if(p==='s')return['d100','100 Mbps alcanzan para 1 o 2 personas, y además trae su plan móvil.'];return['d200','Con 3 o más personas conectadas, los 200 Mbps evitan que se ponga lento. Trae su plan móvil.']}
  if(p==='l')return['s300','Con 5 o más personas conectadas, los 300 Mbps evitan que se ponga lento.'];if(p==='m')return['s200','200 Mbps alcanzan bien para 3 o 4 personas conectadas a la vez.'];return['s100','Para 1 o 2 personas, 100 Mbps es suficiente.']};
@@ -540,8 +543,8 @@ const burst=c=>{if(RM)return;const cols=['#22c7f4','#ffffff','#1032c8','#ffd84d'
 const step=(i,back)=>{busy=false;if(i===0&&!back){pw=0;delete ans.c;delete ans.p;delete ans.v}const n=qn();const cls='qs'+(back?' back':'');const bk=j=>j>=0?'<button class="qback" data-back="'+j+'">‹ Anterior</button>':'';
  if(i<n){const q=Q[i];put(prog(Math.round((i+1)/(n+1)*100))+'<div class="'+cls+'">'+bk(i-1)+'<div class="q">'+q.t+'</div><div class="'+(q.o.length>3?'grid2':'seg')+'">'+q.o.map((o,j)=>'<button class="opt" style="animation-delay:'+(.08+j*.07)+'s" data-k="'+q.k+'" data-v="'+o[1]+'" data-i="'+i+'">'+o[0]+'</button>').join('')+'</div><p class="note">Pregunta '+(i+1)+' de '+n+'</p></div>',null,back);return}
  if(i===n){put(prog(100)+'<div class="qs ld"><span class="bars" aria-hidden="true">'+[1,2,3,4,5].map(k=>'<i style="height:'+(k*20)+'%;animation-delay:'+(k*.1)+'s"></i>').join('')+'</span><div>Buscando su plan ideal…</div></div>');setTimeout(()=>step(n+1),RM?0:1300);return}
- const [id,why]=pick(),p=plans.find(x=>x.id===id);
- put(prog(100)+'<div class="qs res">'+bk(n-1)+'<div class="q">Le recomiendo este plan</div>'+card(p,true).replace('<div class="price">','<p class="note why" style="margin:0">'+why+'</p><div class="price">')+'<p class="note">Es una sugerencia. '+C.first+' le confirma el plan ideal para su casa.</p><button class="btn out" style="color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);margin-top:6px" id="again">Volver a empezar</button></div>',b=>{const c=b.querySelector('.plan');prep(c);setTimeout(()=>play(c),RM?0:380);burst(c)})};
+ const [id,why,pk]=pick(),p=plans.find(x=>x.id===id);const extra=pk==='vix'?'<div class="vixbox"><b>Para los deportes: ViX a C$110 al mes</b><span>50% de descuento en sus primeras 2 facturas, luego C$220. Fútbol y LaLiga. Solo con Full Hogar o Pospago.</span></div>':'';
+ put(prog(100)+'<div class="qs res">'+bk(n-1)+'<div class="q">Le recomiendo este plan</div>'+card(p,true).replace('<div class="price">','<p class="note why" style="margin:0">'+why+'</p>'+extra+'<div class="price">')+'<p class="note">Es una sugerencia. '+C.first+' le confirma el plan ideal para su casa.</p><button class="btn out" style="color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);margin-top:6px" id="again">Volver a empezar</button></div>',b=>{const c=b.querySelector('.plan');prep(c);setTimeout(()=>play(c),RM?0:380);burst(c)})};
 $('qBody').addEventListener('click',e=>{const bb=e.target.closest('[data-back]');if(bb){if(busy)return;step(+bb.dataset.back,true);return}const o=e.target.closest('.opt');if(o){if(busy)return;busy=true;ans[o.dataset.k]=o.dataset.v;o.classList.add('on','pk');setTimeout(()=>step(+o.dataset.i+1),RM?0:330);return}if(e.target.id==='again')step(0)});
 $('openQuiz').addEventListener('click',()=>{step(0);open('qShade')});
 
