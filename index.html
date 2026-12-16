@@ -85,6 +85,20 @@ button{font:inherit;cursor:pointer}
 @keyframes lbout{to{opacity:0;transform:scale(.9)}}
 #lbAsk{position:static;width:100%;justify-content:center;animation:fu .45s .2s cubic-bezier(.2,.7,.2,1) both}
 #lbx{z-index:2}
+.foot{padding-top:30px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.fcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:14px;margin-bottom:20px}
+.fwho{display:flex;gap:12px;align-items:center}
+.fa{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 0 0 3px var(--line)}
+.fa img{width:100%;height:100%;object-fit:cover;display:block}
+.fwho b{display:block;font-size:19px;color:var(--ink);line-height:1.2}
+.fwho span{color:var(--soft);font-size:14.5px}
+.fcard p{margin:0;color:var(--ink);font-size:16px}
+.fcard .btn{justify-content:center;width:100%}
+footer .legal{font-size:13.5px;margin:6px 0}
+footer a.cred{display:grid;gap:2px;margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--navy);color:#fff;text-decoration:none;text-align:center}
+footer a.cred span{color:#fff;font-weight:500}
+footer a.cred b{font-weight:900;color:var(--cyan)}
+footer a.cred small{color:#c9d4ff;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -282,11 +296,16 @@ footer{padding:26px 0 40px;color:var(--soft);font-size:14px}
 footer p{margin:4px 0}
 footer .cred{margin-top:14px;font-weight:700;color:var(--ink)}
 </style>
-<footer class="wrap">
- <p>Precios mensuales de la promoción de Tigo Hogar, válida del 21 de octubre de 2026 al 31 de enero de 2027. Planes sujetos a cobertura en su zona: confirme con su asesor.</p>
- <p>Catálogo personal de asesor de ventas. No es una página oficial de Tigo.</p>
-<p>Daniela Mendoza es una asesora ficticia: esta página es un ejemplo.</p>
- <p class="cred">Creado por Digital Nic Studio</p>
+<footer class="wrap foot">
+ <div class="fcard rv">
+  <div class="fwho"><span class="fa" aria-hidden="true">DM</span><div><b>Daniela Mendoza</b><span>Asesora Tigo en Juigalpa (ejemplo)</span></div></div>
+  <p>¿Tiene dudas o quiere confirmar la cobertura en su zona? Escríbame y con gusto le ayudo.</p>
+  <button class="btn go" id="waFoot">Escribirle a Daniela</button>
+ </div>
+ <p class="legal">Precios mensuales de la promoción de Tigo Hogar, válida del 21 de octubre de 2026 al 31 de enero de 2027. Planes sujetos a cobertura en su zona: Daniela se la confirma.</p>
+ <p class="legal">Catálogo personal de asesor de ventas. No es una página oficial de Tigo.</p>
+<p class="legal">Daniela Mendoza es una asesora ficticia: esta página es un ejemplo.</p>
+ <a class="cred" href="https://wa.me/50575001521?text=Hola%2C%20vi%20el%20cat%C3%A1logo%20de%20Daniela%20Mendoza%20y%20quiero%20uno%20as%C3%AD%20para%20mis%20ventas." target="_blank" rel="noopener"><span>Creado por <b>Digital Nic Studio</b></span><small>¿Quiere un catálogo así para sus ventas?</small></a>
 </footer>
 
 <style>
@@ -489,6 +508,7 @@ const contact=(msg,title)=>{if(!many){window.open(waUrl(PH[0].num,msg),'_blank',
 const ask=k=>{const p=promos.find(x=>x.k===k);closeLb();contact('Hola '+C.first+', vi en su catálogo la promoción *'+p.name+'* y quiero más información.','Pregunte por '+p.name)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeLb()}});
 $('waHello').addEventListener('click',()=>contact(hello));
+$('waFoot').addEventListener('click',()=>contact(hello));
 
 let cur=null,tiene='No';
 const buildMsg=()=>{const n=$('nom').value.trim(),b=$('bar').value.trim();return 'Hola '+C.first+', vi su catálogo y me interesa el plan *'+cur.name+'* ('+cur.inc.join(', ')+') de '+fmt(cur.price)+' al mes.\nNombre: '+n+'\nBarrio: '+b+'\n¿Ya tengo Tigo en casa?: '+tiene+'\n¿Hay cobertura en mi zona?'};
