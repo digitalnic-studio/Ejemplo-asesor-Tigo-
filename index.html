@@ -16,7 +16,6 @@ h1,h2,h3{line-height:1.05;margin:0}
 button{font:inherit;cursor:pointer}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
 .mono{font-family:"Red Hat Mono",ui-monospace,monospace}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fu{animation:fu .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
 @keyframes fu{from{opacity:0;transform:translateY(20px)}}
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
@@ -513,7 +512,7 @@ const many=PH.length>1;
 $('waBtns').innerHTML=PH.map((p,i)=>'<a class="btn go'+(i?' go2':'')+'" data-wa="'+p.num+'" target="_blank" rel="noopener">WhatsApp '+p.label+' · '+p.disp+'</a>').join('');
 $('sendBtns').innerHTML=(many?'<p class="q" style="font-size:16px;margin:6px 0 4px">Envíelo al número que prefiera:</p>':'')+PH.map((p,i)=>'<a class="btn go'+(i?' go2':'')+'" data-send="'+p.num+'" href="#" target="_blank" rel="noopener">'+(many?'WhatsApp '+p.label+' · '+p.disp:'Enviar por WhatsApp')+'</a>').join('');
 
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RM=false; // animaciones siempre activas (decisión 16 dic), aunque el teléfono tenga "quitar animaciones"
 const countUp=(el,to,dur,f)=>{if(RM){el.textContent=f(to);return}const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(Math.round(to*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
 const prep=card=>{card.querySelectorAll('.bars i.f').forEach((b,i)=>b.style.transitionDelay=(.25+i*.09)+'s');card.querySelectorAll('.inc li').forEach((l,i)=>l.style.transitionDelay=(.35+i*.1)+'s')};
 const play=card=>{if(card.dataset.done)return;card.dataset.done=1;card.classList.add('in');const n=card.querySelector('.n'),pr=card.querySelector('.price b');countUp(n,+n.textContent,1100,v=>v);const pv=+pr.textContent.replace(/\D/g,'');countUp(pr,pv,1300,fmt)};
