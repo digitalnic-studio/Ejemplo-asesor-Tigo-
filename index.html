@@ -607,19 +607,19 @@ const ans={};
 const Q=[
  {k:'c',t:'¿Qué necesita en su casa?',o:[['Internet, TV y celular','full'],['Internet y TV','bun'],['Internet y celular','duo'],['Solo internet','sin']]},
  {k:'p',t:'¿Cuántas personas usan internet al mismo tiempo?',o:[['1 o 2','a'],['3 a 5','s'],['6 a 8','m'],['9 a 12','l'],['13 o más','x']]},
- {k:'k',t:'¿Va a poner cámaras de vigilancia?',o:[['No','n'],['1 o 2 cámaras','1'],['3 o 4 cámaras','2'],['5 o más','3']]},
- {k:'r',t:'¿Las cámaras son 2K o 4K?',o:[['Sí','y'],['No','n'],['No sé','q']],if:()=>ans.k&&ans.k!=='n'},
+ {k:'k',t:'¿Va a poner cámaras de vigilancia?',o:[['No','n'],['1 cámara','1'],['2 cámaras','2'],['3 o 4 cámaras','3'],['5 o más','5']]},
+ {k:'r',t:'¿De qué resolución son las cámaras?',o:[['720 o 1080','hd'],['2K','2k'],['4K','4k'],['No sé','q']],if:()=>ans.k&&ans.k!=='n'},
  {k:'v',t:'¿Qué es lo que más ven en la TV?',o:[['Redes y noticias','r'],['Series y películas','s'],['Marvel, Disney y caricaturas','d'],['Deportes y fútbol','f']],if:()=>ans.c==='full'||ans.c==='bun'}
 ];
 const AQ=()=>Q.filter(q=>!q.if||q.if());
 const qn=()=>AQ().length;
-const PPL={a:'1 o 2 personas',s:'3 a 5 personas',m:'6 a 8 personas',l:'9 a 12 personas',x:'13 o más personas'},CAMS={'1':'1 o 2 cámaras','2':'3 o 4 cámaras','3':'5 o más cámaras'};
-const UP={a:2,s:5,m:8,l:12,x:16},NK={n:0,'1':100,'2':200,'3':300};
+const PPL={a:'1 o 2 personas',s:'3 a 5 personas',m:'6 a 8 personas',l:'9 a 12 personas',x:'13 o más personas'},CAMS={'1':'1 cámara','2':'2 cámaras','3':'3 o 4 cámaras','5':'5 o más cámaras'},RES={hd:' de 720 o 1080','2k':' 2K','4k':' 4K',q:' de vigilancia'};
+const UP={a:2,s:5,m:8,l:12,x:16},NK={n:0,'1':100,'2':100,'3':200,'5':300};
 // Escala de un asesor Tigo (20 dic): personas a la vez que aguanta 100/200/300 Mbps.
-// Solo internet: 8/12/16. Con TV digital: 7/11/15. Con cámaras: 5/8/12. Cámaras 2K o 4K: nunca 100; 200 para 1 o 2 personas, 300 para más; más de 2 cámaras 2K/4K: 300.
-const hiCam=()=>ans.k&&ans.k!=='n'&&ans.r==='y';
+// Solo internet: 8/12/16. Con TV digital: 7/11/15. Con cámaras 720/1080: 5/8/12. 1 o 2 cámaras 2K: 200 sí o sí (300 si son más de 2 personas); 3 o más 2K: 300. 4K: 1 cámara como 2K; 2 o más: 300.
+const hiCam=()=>ans.k&&ans.k!=='n'&&(ans.r==='2k'||ans.r==='4k');
 const need=()=>{const u=UP[ans.p]||5,cam=ans.k&&ans.k!=='n',tv=ans.c==='full'||ans.c==='bun';
- if(hiCam())return ans.k!=='1'||u>2?300:200;
+ if(hiCam()){const few=ans.r==='4k'?ans.k==='1':(ans.k==='1'||ans.k==='2');return few&&u<=2?200:300}
  const cap=cam?[5,8,12]:tv?[7,11,15]:[8,12,16],sp=[100,200,300];let n=300;for(let j=0;j<3;j++)if(u<=cap[j]){n=sp[j];break}
  return Math.max(n,NK[ans.k]||0)};
 const LAD={full:['f120','f200','f300h','f300d'],bun:['b120','b200h','b300h','b300d'],duo:['d100','d200'],sin:['t100','s100','t200','s200','s300']};
@@ -630,7 +630,7 @@ const pick=()=>{const {c,v}=ans,N=need();let id;
  else if(c==='duo')id=N<=100?'d100':'d200';
  else id=N<=100?'s100':N<=200?'s200':'s300';
  const p=PL(id),cam=ans.k&&ans.k!=='n',hk=hiCam();
- let why='Para '+PPL[ans.p]+' conectadas a la vez'+(cam?' y '+CAMS[ans.k]+(hk?' 2K o 4K':' de vigilancia'):'')+(p.mb>=N?', este plan de '+p.mb+' Mbps le alcanza bien.':', es el más rápido de este tipo de plan.');
+ let why='Para '+PPL[ans.p]+' conectadas a la vez'+(cam?' y '+CAMS[ans.k]+RES[ans.r||'q']:'')+(p.mb>=N?', este plan de '+p.mb+' Mbps le alcanza bien.':', es el más rápido de este tipo de plan.');
  const T={f200:' Trae Tigo ONE tv con 1,500 canales, películas y series.',f300h:' HBO Max viene incluido y tiene más de 1,700 canales.',f300d:' Disney+ viene incluido, ideal si en casa hay niños o fans de Marvel.',b200h:' HBO Max viene incluido.',b300h:' HBO Max viene incluido.',b300d:' Disney+ viene incluido, ideal si en casa hay niños o fans de Marvel.',d100:' Además trae su plan móvil.',d200:' Además trae su plan móvil.'};
  why+=T[id]||'';
  if(cam&&(c==='full'||c==='bun'))why+=' Con cámaras no se recomiendan los planes de 120 con USB Stick.';
