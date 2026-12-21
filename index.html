@@ -49,6 +49,9 @@ button{font:inherit;cursor:pointer}
 .loc.ok{border-style:solid;border-color:var(--wa);background:light-dark(#e9fbf0,#0f3a24);color:light-dark(#11793d,#7de8a8)}
 .loc.bad{border-color:#d93636}
 .locs{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
+.locw{display:block;margin:8px 0 0;background:none;border:0;padding:6px 0;min-height:40px;color:var(--blue);font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.locw[hidden]{display:none}
+@media (prefers-color-scheme:dark){.locw{color:var(--cyan)}}
 .locs.bad{color:#d93636;font-weight:700}
 @media (prefers-color-scheme:dark){.loc{color:var(--cyan);border-color:var(--cyan)}}
 .fit{margin:-4px 0 0;color:var(--soft);font-size:15px}
@@ -420,6 +423,7 @@ input:focus{outline:3px solid var(--cyan);outline-offset:1px}
  <label>¿Dónde es la instalación?</label>
  <button type="button" class="loc" id="locBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12.2A7 7 0 0 0 5 9.8C5 15.4 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.8" r="2.6" fill="#fff"/></svg><span id="locT">Enviar la ubicación de mi casa</span></button>
  <p class="locs" id="locS">Tóquelo estando en su casa y no tiene que escribir el barrio.</p>
+ <button type="button" class="locw" id="locWa" hidden>Prefiero mandarla por WhatsApp</button>
  <label for="bar">O escriba su barrio o comunidad</label><input id="bar" placeholder="Ej.: Barrio El Rosario">
  <label>¿Ya tiene servicio Tigo en casa?</label>
  <div class="seg" id="tiene"><button class="opt" data-v="Sí">Sí</button><button class="opt on" data-v="No">No</button></div>
@@ -580,20 +584,22 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-addon]');i
 $('waHello').addEventListener('click',()=>contact(hello,null,'contacto'));
 $('waFoot').addEventListener('click',()=>contact(hello,null,'contacto-pie'));
 
-let cur=null,tiene='No',loc=null;
-const buildMsg=()=>{const n=$('nom').value.trim(),b=$('bar').value.trim();return 'Hola '+C.first+', vi su catálogo y me interesa el plan *'+cur.name+'* ('+cur.inc.join(', ')+') de '+fmt(cur.price)+' al mes.\nNombre: '+n+'\nBarrio: '+(b||(loc?'le envío mi ubicación':''))+(loc?'\nUbicación de mi casa:\nWaze: https://waze.com/ul?ll='+loc.la+','+loc.lo+'&navigate=yes\nGoogle Maps: https://maps.google.com/?q='+loc.la+','+loc.lo:'')+'\n¿Ya tengo Tigo en casa?: '+tiene+'\n¿Hay cobertura en mi zona?'};
+let cur=null,tiene='No',loc=null,locLater=false;
+const buildMsg=()=>{const n=$('nom').value.trim(),b=$('bar').value.trim();return 'Hola '+C.first+', vi su catálogo y me interesa el plan *'+cur.name+'* ('+cur.inc.join(', ')+') de '+fmt(cur.price)+' al mes.\nNombre: '+n+(b?'\nBarrio: '+b:loc?'\nBarrio: le envío mi ubicación':'')+(locLater&&!loc?'\nUbicación: se la mando por aquí en WhatsApp':'')+(loc?'\nUbicación de mi casa:\nWaze: https://waze.com/ul?ll='+loc.la+','+loc.lo+'&navigate=yes\nGoogle Maps: https://maps.google.com/?q='+loc.la+','+loc.lo:'')+'\n¿Ya tengo Tigo en casa?: '+tiene+'\n¿Hay cobertura en mi zona?'};
 // Ubicación (pedido de un asesor, 20 dic): el teléfono da la ubicación y va lista en el mensaje (enlaces de Waze y Google Maps).
-const locSet=(st,t,m)=>{const bt=$('locBtn');bt.classList.remove('ld','ok','bad');if(st)bt.classList.add(st);$('locT').textContent=t;$('locS').textContent=m;$('locS').classList.toggle('bad',st==='bad')};
-$('locBtn').addEventListener('click',()=>{if(!navigator.geolocation){locSet('bad','Enviar la ubicación de mi casa','Su teléfono no permite compartir la ubicación desde aquí. Escriba su barrio.');return}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const locSet=(st,t,m)=>{$('locWa').hidden=st!=='bad';const bt=$('locBtn');bt.classList.remove('ld','ok','bad');if(st)bt.classList.add(st);$('locT').textContent=t;$('locS').textContent=m;$('locS').classList.toggle('bad',st==='bad')};
+$('locWa').addEventListener('click',()=>{locLater=true;$('err').textContent='';locSet('ok','La mando por WhatsApp ✓','Al abrir WhatsApp, toque el clip o el + › Ubicación › Enviar mi ubicación actual.');links()});
+$('locBtn').addEventListener('click',()=>{locLater=false;if(!navigator.geolocation){locSet('bad','Enviar la ubicación de mi casa','Su teléfono no permite compartir la ubicación desde aquí. Escriba su barrio.');return}
  locSet('ld','Buscando su ubicación…','Si el teléfono le pregunta, toque Permitir.');
  navigator.geolocation.getCurrentPosition(g=>{const a=Math.round(g.coords.accuracy);loc={la:g.coords.latitude.toFixed(6),lo:g.coords.longitude.toFixed(6)};$('err').textContent='';locSet('ok','Ubicación lista ✓',a>150?'Salió aproximada (unos '+a+' m). Si puede, escriba también su barrio.':'Va en el mensaje para que '+C.first+' encuentre su casa. Tóquelo otra vez si quiere volver a tomarla.');links()},
-  e=>{locSet(loc?'ok':'bad',loc?'Ubicación lista ✓':'Enviar la ubicación de mi casa',e.code===1?'No dio permiso para la ubicación. Puede activarlo en los ajustes del teléfono o escribir su barrio.':'No se pudo encontrar su ubicación. Intente otra vez o escriba su barrio.')},
+  e=>{locSet(loc?'ok':'bad',loc?'Ubicación lista ✓':'Enviar la ubicación de mi casa',e.code===1?(IOS?'El iPhone no dio permiso. Actívelo en Ajustes › Privacidad y seguridad › Localización › Sitios web de Safari ("Al usar la app"), o escriba su barrio.':'El teléfono no dio permiso. Actívelo tocando el candado junto a la dirección › Permisos › Ubicación, o escriba su barrio.'):'No se pudo encontrar su ubicación. Revise que la ubicación del teléfono esté encendida e intente otra vez, o escriba su barrio.')},
   {enableHighAccuracy:true,timeout:20000,maximumAge:0})});
 const want=id=>{cur=plans.find(p=>p.id===id);$('ordPlan').innerHTML='<div><span>'+cur.cat+'</span><br><b>'+cur.name+'</b><br><span>'+cur.inc.join(' · ')+'</span></div><b>'+fmt(cur.price)+'</b>';$('err').textContent='';close();open('ordShade');setTimeout(()=>$('nom').focus(),250)};
 document.addEventListener('click',e=>{const w=e.target.closest('[data-want]');if(w)want(w.dataset.want)});
 $('tiene').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;tiene=o.dataset.v;[...$('tiene').children].forEach(c=>c.classList.toggle('on',c===o))});
 const links=()=>{if(!cur)return;document.querySelectorAll('[data-send]').forEach(a=>a.href=waUrl(a.dataset.send,buildMsg(),'plan-'+cur.id))};
-document.querySelectorAll('[data-send]').forEach(a=>a.addEventListener('click',e=>{if(!$('nom').value.trim()||(!$('bar').value.trim()&&!loc)){e.preventDefault();$('err').textContent=!$('nom').value.trim()?'Escriba su nombre para enviar la solicitud.':'Envíe su ubicación o escriba su barrio para enviar la solicitud.';return}links()}));
+document.querySelectorAll('[data-send]').forEach(a=>a.addEventListener('click',e=>{if(!$('nom').value.trim()||(!$('bar').value.trim()&&!loc&&!locLater)){e.preventDefault();$('err').textContent=!$('nom').value.trim()?'Escriba su nombre para enviar la solicitud.':'Envíe su ubicación o escriba su barrio para enviar la solicitud.';return}links()}));
 ['nom','bar'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';links()}));
 
 const ans={};
